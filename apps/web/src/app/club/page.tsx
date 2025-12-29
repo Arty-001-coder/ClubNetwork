@@ -16,7 +16,8 @@ import {
     Network
 } from "lucide-react";
 import clsx from "clsx";
-import { connectToClubNetwork, PeerConnection, answerPeerConnection } from "@/utils/p2p/connect-to-peers";
+import Link from "next/link";
+import { connectToClubNetwork, PeerConnection, answerPeerConnection, SignalMessage } from "@/utils/p2p/connect-to-peers";
 import { 
     broadcastOperation, 
     createEventOp, 
@@ -306,8 +307,8 @@ export default function ClubPage() {
 
       // P2P Signal (Incoming Offer)
       else if (message.kind === "p2p_signal") {
-          // Locally typing the signal message to avoid 'any'
-          const signalMsg = message as { kind: "p2p_signal"; sender: string; target: string; signal: any };
+          // Cast to unknown first -> then SignalMessage to avoid 'any'
+          const signalMsg = message as unknown as SignalMessage;
           if (signalMsg.signal && signalMsg.signal.type === "offer") {
              // Avoid duplicate connections?
              // simplistic check: 
@@ -500,12 +501,20 @@ export default function ClubPage() {
                  </div>
                </div>
             </div>
-            <button 
-              onClick={disconnect}
-              className="px-4 py-2 bg-red-500/10 text-red-400 hover:bg-red-500/20 rounded-lg text-sm font-medium transition flex items-center gap-2"
-            >
-              <LogOut size={16}/> Disconnect
-            </button>
+            <div className="flex items-center gap-2">
+                <Link 
+                  href="/club/calender"
+                  className="px-4 py-2 bg-indigo-500/10 text-indigo-400 hover:bg-indigo-500/20 rounded-lg text-sm font-medium transition flex items-center gap-2"
+                >
+                  <Calendar size={16}/> Check Calender
+                </Link>
+                <button 
+                  onClick={disconnect}
+                  className="px-4 py-2 bg-red-500/10 text-red-400 hover:bg-red-500/20 rounded-lg text-sm font-medium transition flex items-center gap-2"
+                >
+                  <LogOut size={16}/> Disconnect
+                </button>
+            </div>
           </div>
 
           <div className="p-6 grid grid-cols-1 lg:grid-cols-2 gap-8">

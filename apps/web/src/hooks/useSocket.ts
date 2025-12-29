@@ -14,7 +14,10 @@ export type WebSocketMessage =
   | { kind: "admin_handshake"; secret: string }
   | { kind: "full_state"; events: unknown[]; requests?: unknown[]; clubs?: unknown[] }
   | { kind: "operation"; op: string; club_id?: string; event_id?: string; message?: string }
-  | { kind: "disconnect" };
+  | { kind: "disconnect" }
+  | { kind: "calendar_handshake" }
+  | { kind: "p2p_handshake"; club_secret: string; roll_no: string }
+  | { kind: "p2p_signal"; target: string; signal: any; sender?: string };
 
 export type ConnectionStatus = "CONNECTING" | "CONNECTED" | "DISCONNECTED" | "ERROR";
 
