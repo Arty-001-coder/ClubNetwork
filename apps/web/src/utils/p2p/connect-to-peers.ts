@@ -36,7 +36,7 @@ export const RTC_CONFIG: RTCConfiguration = {
  */
 export function answerPeerConnection(
     offerMsg: SignalMessage,
-    signalingSocket: { send: (data: any) => void; addListener: (cb: (msg: unknown) => void) => () => void }
+    signalingSocket: SignalingSocket
 ): Promise<PeerConnection> {
     return new Promise((resolve, reject) => {
         const targetPeerId = offerMsg.sender;
@@ -92,6 +92,12 @@ export function answerPeerConnection(
     });
 }
 
+// Interface for the signaling socket to avoid 'any'
+export interface SignalingSocket {
+    send: (data: unknown) => void;
+    addListener: (cb: (msg: unknown) => void) => () => void;
+}
+
 /**
  * Main function to trigger the P2P connection flow.
  * Note: This function assumes access to a distinct Signaling Mechanism (WebSocket).
@@ -103,7 +109,7 @@ export function answerPeerConnection(
 export async function connectToClubNetwork(
     clubSecret: string, 
     rollNo: string,
-    signalingSocket: { send: (data: any) => void; addListener: (cb: (msg: unknown) => void) => () => void }
+    signalingSocket: SignalingSocket
 ): Promise<PeerConnection[]> {
     
     return new Promise((resolve, reject) => {

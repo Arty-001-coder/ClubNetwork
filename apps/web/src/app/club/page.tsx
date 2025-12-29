@@ -115,7 +115,7 @@ export default function ClubPage() {
   // P2P State
   const [p2pConnections, setP2pConnections] = useState<PeerConnection[]>([]);
   const p2pConnectionsRef = useRef<PeerConnection[]>([]);
-  const isP2PConnectedRef = useRef(false); // also track connected status if needed
+
   const [isP2PConnected, setIsP2PConnected] = useState(false);
 
   useEffect(() => {
@@ -306,8 +306,8 @@ export default function ClubPage() {
 
       // P2P Signal (Incoming Offer)
       else if (message.kind === "p2p_signal") {
-          // We can't fully type check here easily with local types, so we cast to unknown then checks
-          const signalMsg = message as any;
+          // Locally typing the signal message to avoid 'any'
+          const signalMsg = message as { kind: "p2p_signal"; sender: string; target: string; signal: any };
           if (signalMsg.signal && signalMsg.signal.type === "offer") {
              // Avoid duplicate connections?
              // simplistic check: 
