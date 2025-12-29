@@ -6,7 +6,7 @@ import { WebSocketServer, WebSocket } from "ws";
 import { routeMessage } from "./router";
 
 export type ConnectionContext = {
-  role: "admin" | "club" | null;
+  role: "admin" | "club" | "calendar_viewer" | null;
   clubId: string | null;
   deviceId: string | null;
 };

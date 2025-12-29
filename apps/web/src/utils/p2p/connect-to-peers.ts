@@ -14,14 +14,34 @@ type HandshakeResponse = {
     peers?: string[];
 };
 
-type SignalMessage = {
+// Incoming: Sender is known
+type InboundSignalMessage = {
     kind: "p2p_signal";
     sender: string;
     target: string;
     signal: { type: "offer" | "answer"; sdp: string } | { type: "candidate"; candidate: RTCIceCandidateInit };
 };
 
-export type WebSocketMessage = HandshakeResponse | SignalMessage;
+// Outgoing: Sender is implicit (me), but type definition matches generic structure
+type OutboundSignalMessage = {
+    kind: "p2p_signal";
+    sender?: string;
+    target: string;
+    signal: { type: "offer" | "answer"; sdp: string } | { type: "candidate"; candidate: RTCIceCandidateInit };
+};
+
+type P2PHandshakeRequest = {
+    kind: "p2p_handshake";
+    club_secret: string;
+    roll_no: string;
+};
+
+// Messages sent BY the client
+type P2POutboundMessage = OutboundSignalMessage | P2PHandshakeRequest;
+
+export type WebSocketMessage = HandshakeResponse | InboundSignalMessage;
+
+export type SignalMessage = InboundSignalMessage; // Alias for backward compat in this file
 
 // Configuration for STUN servers (needed for WAN connections)
 export const RTC_CONFIG: RTCConfiguration = {
@@ -36,7 +56,7 @@ export const RTC_CONFIG: RTCConfiguration = {
  */
 export function answerPeerConnection(
     offerMsg: SignalMessage,
-    signalingSocket: { send: (data: any) => void; addListener: (cb: (msg: unknown) => void) => () => void }
+    signalingSocket: SignalingSocket
 ): Promise<PeerConnection> {
     return new Promise((resolve, reject) => {
         const targetPeerId = offerMsg.sender;
@@ -70,7 +90,7 @@ export function answerPeerConnection(
                 signalingSocket.send({
                     kind: "p2p_signal",
                     target: targetPeerId,
-                    signal: { type: "answer", sdp: pc.localDescription?.sdp }
+                    signal: { type: "answer", sdp: pc.localDescription?.sdp || "" }
                 });
             })
             .catch((err) => {
@@ -92,6 +112,12 @@ export function answerPeerConnection(
     });
 }
 
+// Interface for the signaling socket to avoid 'any'
+export interface SignalingSocket {
+    send: (data: P2POutboundMessage) => void;
+    addListener: (cb: (msg: unknown) => void) => () => void;
+}
+
 /**
  * Main function to trigger the P2P connection flow.
  * Note: This function assumes access to a distinct Signaling Mechanism (WebSocket).
@@ -103,7 +129,7 @@ export function answerPeerConnection(
 export async function connectToClubNetwork(
     clubSecret: string, 
     rollNo: string,
-    signalingSocket: { send: (data: any) => void; addListener: (cb: (msg: unknown) => void) => () => void }
+    signalingSocket: SignalingSocket
 ): Promise<PeerConnection[]> {
     
     return new Promise((resolve, reject) => {
@@ -167,7 +193,7 @@ export async function connectToClubNetwork(
                         signalingSocket.send({
                             kind: "p2p_signal",
                             target: targetPeerId,
-                            signal: { type: "offer", sdp: offer.sdp }
+                            signal: { type: "offer", sdp: offer.sdp || "" }
                         });
 
                         // Handle ICE Candidates

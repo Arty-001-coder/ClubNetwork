@@ -43,6 +43,10 @@ export function routeMessage({ socket, context, message }: RouterInput) {
     handleAdminHandshake(socket, context, message);
     return;
   }
+  if (message.kind === "calendar_handshake") {
+    handleCalendarHandshake(socket, context);
+    return;
+  }
 
   // 3. Authentication Gate
   if (!context.role) {
@@ -425,6 +429,7 @@ function handleDisconnect(socket: any, context: ConnectionContext) {
     setDeviceOffline(deviceId);
     removeActiveClubSocket(clubId);
     
+    
     const nextActiveId = promoteNextActiveDevice(clubId);
     if (nextActiveId) {
       console.log(`👉 New active device chosen: ${nextActiveId}`);
@@ -433,4 +438,12 @@ function handleDisconnect(socket: any, context: ConnectionContext) {
     // Refresh admin view
     broadcastToAdmins({ kind: "full_state", events: getAllClubEvents() });
   }
+}
+
+function handleCalendarHandshake(socket: any, context: ConnectionContext) {
+    context.role = "calendar_viewer";
+    console.log("📅 Calendar Viewer connected");
+    
+    const events = getAllClubEvents();
+    socket.send(JSON.stringify({ kind: "calendar_data", events }));
 }
